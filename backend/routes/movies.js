@@ -38,15 +38,15 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const isTransientTmdbError = (error) => {
   const status = error.response?.status;
   if (!status) return true; // network error / timeout — no response at all
-  return status >= 500;
+  return status === 429 || status >= 500;
 };
 
-const fetchTmdb = async (path, params, retriesLeft = 1) => {
+const fetchTmdb = async (path, params, retriesLeft = 2) => {
   const { headers, apiKey } = getTmdbAuth();
 
   try {
     const response = await axios.get(`${TMDB_BASE_URL}${path}`, {
-      timeout: 6000,
+      timeout: 10000,
       headers,
       params: {
         ...params,
@@ -57,7 +57,7 @@ const fetchTmdb = async (path, params, retriesLeft = 1) => {
     return response.data;
   } catch (error) {
     if (retriesLeft > 0 && isTransientTmdbError(error)) {
-      await sleep(300);
+      await sleep(400);
       return fetchTmdb(path, params, retriesLeft - 1);
     }
 
@@ -70,7 +70,7 @@ const fetchTmdb = async (path, params, retriesLeft = 1) => {
   }
 };
 
-const tmdbGet = (path, params = {}, retriesLeft = 1) => responseCache.get(
+const tmdbGet = (path, params = {}, retriesLeft = 2) => responseCache.get(
   `${path}:${JSON.stringify(params)}`,
   () => fetchTmdb(path, params, retriesLeft),
   (error) => error.statusCode >= 500
