@@ -1,4 +1,5 @@
 import express from 'express';
+import https from 'node:https';
 import '../config/env.js';
 import axios from 'axios';
 import { protect } from '../middleware/auth.js';
@@ -8,6 +9,7 @@ import { readHindiMovies } from '../lib/hindiCatalog.js';
 import { extractMovieStream } from '../lib/movieStreamExtractor.js';
 
 const router = express.Router();
+const ipv4HttpsAgent = new https.Agent({ family: 4, keepAlive: true });
 const imageCache = createImageCache();
 const TMDB_BASE_URL = 'https://api.themoviedb.org/3';
 const TMDB_IMAGE_BASE_URL = 'https://image.tmdb.org/t/p';
@@ -47,6 +49,7 @@ const fetchTmdb = async (path, params, retriesLeft = 2) => {
   try {
     const response = await axios.get(`${TMDB_BASE_URL}${path}`, {
       timeout: 10000,
+      httpsAgent: ipv4HttpsAgent,
       headers,
       params: {
         ...params,

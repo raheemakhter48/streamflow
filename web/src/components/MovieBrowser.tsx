@@ -461,9 +461,28 @@ const MovieBrowser = ({ searchQuery = "" }: MovieBrowserProps) => {
           </div>
         </div>
       ) : movies.length === 0 ? (
-        <div className="flex min-h-[360px] flex-col items-center justify-center gap-3 text-center">
+        <div className="glass-card flex min-h-[320px] flex-col items-center justify-center gap-3 p-6 text-center">
           <Film className="h-12 w-12 text-white/30" />
-          <p className="text-sm text-white/50">No movies found</p>
+          <p className="text-sm font-bold text-white">
+            {searchQuery.trim()
+              ? `No movies found for "${searchQuery.trim()}"`
+              : "No movies found"}
+          </p>
+          <p className="max-w-sm text-xs text-white/50">
+            {searchQuery.trim()
+              ? "This title is not available in the catalog yet, or check the spelling and try another search."
+              : "Try selecting a different category or region."}
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedCategory("popular");
+              setPage(1);
+            }}
+            className="apple-pill-btn-secondary px-4 py-2 text-xs font-bold"
+          >
+            Back to Popular
+          </button>
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 2xl:grid-cols-6">

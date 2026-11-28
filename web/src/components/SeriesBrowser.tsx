@@ -164,8 +164,18 @@ const SeriesBrowser = ({ searchQuery = "" }: SeriesBrowserProps) => {
           <button type="button" className="apple-pill-btn mt-4 px-5 py-2" onClick={() => setRetryKey((value) => value + 1)}>Retry page {page}</button>
         </div>
       ) : seriesList.length === 0 ? (
-        <div className="rounded-3xl border border-white/10 bg-[#1C1C1E] p-12 text-center text-white/50">
-          No series found. Try another search query!
+        <div className="rounded-3xl border border-white/10 bg-[#1C1C1E] p-12 text-center">
+          <Film className="mx-auto mb-3 h-10 w-10 text-white/30" />
+          <p className="text-sm font-bold text-white">
+            {searchQuery.trim()
+              ? `No TV series found for "${searchQuery.trim()}"`
+              : "No TV series found"}
+          </p>
+          <p className="mt-1 text-xs text-white/50">
+            {searchQuery.trim()
+              ? "This title is not available in the catalog yet, or check the spelling and try another search."
+              : "Try another search query!"}
+          </p>
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
